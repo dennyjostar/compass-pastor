@@ -604,18 +604,48 @@
                 if (labelCategory) labelCategory.innerText = '성경책 / 분류 이름';
                 bookInput.value = '로마서';
                 if (labelNum) labelNum.innerText = '강해 회차 / 편수';
+                if (titleInput) {
+                    titleInput.placeholder = '예: 십자가와 자기 부인, 창세기 22:1-19, 하나님의 은혜 등';
+                }
+                if (summaryInput) {
+                    summaryInput.placeholder = '원고에서 특별히 강조하고 싶은 묵상 내용이나 성경 구절을 적으세요. (비워두셔도 AI가 깊이 있게 작성합니다)';
+                }
                 fetchNextNum();
             } else if (genre === '신앙수필') {
                 if (romansGroup) romansGroup.style.display = 'none';
                 if (labelCategory) labelCategory.innerText = '수필집 분류 이름';
                 bookInput.value = '신앙 수필집';
                 if (labelNum) labelNum.innerText = '수필 회차 / 편수';
+                if (titleInput) {
+                    if (titleInput.value.includes('강 |') || titleInput.value.includes('로마서')) {
+                        titleInput.value = '';
+                    }
+                    titleInput.placeholder = '예: 빈 손으로 서는 오후, 바람 끝에 찾아오는 고백';
+                }
+                if (summaryInput) {
+                    if (summaryInput.value.includes('로마서') || summaryInput.value.includes('강해')) {
+                        summaryInput.value = '';
+                    }
+                    summaryInput.placeholder = '일상의 어떤 장면이나 내면의 고백을 에세이로 풀고 싶은지 적으세요. (비워두셔도 AI가 서정적으로 작성합니다)';
+                }
                 fetchNextNum();
             } else if (genre === '신학칼럼') {
                 if (romansGroup) romansGroup.style.display = 'none';
                 if (labelCategory) labelCategory.innerText = '칼럼 분류 이름';
                 bookInput.value = '신학 칼럼';
                 if (labelNum) labelNum.innerText = '칼럼 회차 / 편수';
+                if (titleInput) {
+                    if (titleInput.value.includes('강 |') || titleInput.value.includes('로마서')) {
+                        titleInput.value = '';
+                    }
+                    titleInput.placeholder = '예: 왜 우리의 열심은 복음의 적이 되는가, 한국 교회와 율법주의의 그림자';
+                }
+                if (summaryInput) {
+                    if (summaryInput.value.includes('로마서') || summaryInput.value.includes('강해')) {
+                        summaryInput.value = '';
+                    }
+                    summaryInput.placeholder = '칼럼에서 비평할 신학적 쟁점이나 핵심 논지를 적으세요. (비워두셔도 AI가 비평 칼럼으로 작성합니다)';
+                }
                 fetchNextNum();
             } else { // 자유주제
                 if (romansGroup) romansGroup.style.display = 'none';
@@ -633,8 +663,11 @@
                     summaryInput.value = '';
                 }
                 if (titleInput) {
-                    titleInput.placeholder = '원하시는 자유 주제나 성경 구절을 직접 입력하세요 (예: 십자가와 자기 부인, 창세기 22장 등)';
+                    titleInput.placeholder = '원하시는 자유 주제나 성경 구절을 직접 입력하세요 (예: 십자가와 자기 부인, 편지글, 문답 등)';
                     titleInput.focus();
+                }
+                if (summaryInput) {
+                    summaryInput.placeholder = '원하시는 글의 형식(편지, 문답, 인물 탐구 등)이나 전개 방향을 자유롭게 적으세요.';
                 }
                 // 자유주제는 이전 회차 번호 조회 불필요
             }
@@ -709,13 +742,33 @@
                     const data = await res.json();
                     if (data.title) titleInput.value = data.title;
                     if (data.summary) summaryInput.value = data.summary;
+                } else if (genre === '신학칼럼') {
+                    titleInput.value = `열심이 복음을 가릴 때: 인본주의 신앙을 향한 신학적 비평`;
+                    summaryInput.value = `성취와 자기 의에 매몰된 현대 기독교 현상을 비판하고 하나님의 주권적 은혜라는 복음의 본질을 논증하는 신학 칼럼`;
+                } else if (genre === '신앙수필') {
+                    titleInput.value = `빈 손으로 서는 오후: 일상 속에서 만나는 은혜`;
+                    summaryInput.value = `내 힘으로 살아보려던 헛된 열심을 내려놓고, 연약한 일상의 한가운데 찾아오시는 십자가의 위로를 고백하는 신앙 수필`;
+                } else if (genre === '자유주제') {
+                    titleInput.value = `부서짐 끝에 비로소 들리는 음성`;
+                    summaryInput.value = `자기 의와 두려움을 넘어 하나님의 주권적 은혜 안에서 참된 안식을 발견하는 자유 묵상`;
                 } else {
                     titleInput.value = `${category} ${num}강 | 토기장이의 주권과 하나님의 열심`;
                     summaryInput.value = `인간의 전적 타락과 무능력을 폭로하고 오직 십자가 예수 그리스도를 의지하는 묵상`;
                 }
             } catch (err) {
-                titleInput.value = `${category} ${num}강 | 하나님의 주권과 십자가 은혜`;
-                summaryInput.value = `인간의 전적 타락과 무능력을 폭로하고 오직 십자가 복음을 붙드는 신학적 묵상`;
+                if (genre === '신학칼럼') {
+                    titleInput.value = `열심이 복음을 가릴 때: 인본주의 신앙을 향한 신학적 비평`;
+                    summaryInput.value = `현대 기독교의 자기 의와 공로주의를 비평하고 십자가 은혜의 본질을 논증하는 신학 칼럼`;
+                } else if (genre === '신앙수필') {
+                    titleInput.value = `빈 손으로 서는 오후: 일상 속에서 만나는 은혜`;
+                    summaryInput.value = `일상의 소소한 장면 속에서 자기 부인과 십자가 은혜의 위로를 고백하는 신앙 수필`;
+                } else if (genre === '자유주제') {
+                    titleInput.value = `부서짐 끝에 비로소 들리는 음성`;
+                    summaryInput.value = `하나님의 주권적 은혜 안에서 참된 안식을 발견하는 자유 묵상`;
+                } else {
+                    titleInput.value = `${category} ${num}강 | 하나님의 주권과 십자가 은혜`;
+                    summaryInput.value = `인간의 전적 타락과 무능력을 폭로하고 오직 십자가 복음을 붙드는 신학적 묵상`;
+                }
             }
         }
 
@@ -771,7 +824,7 @@
                         stepDetail.innerText = `故 김성수 목사의 신학 체계(인간의 전적 파산, 자기 부인, 십자가 은혜)를 바탕으로 구조화하고 있습니다.`;
                     } else {
                         stepTitle.innerText = `[2/2 단계] 설정하신 분량(${parseInt(targetCharCount).toLocaleString()}자)으로 십자가 원고 심층 집필 중...`;
-                        stepDetail.innerText = `인본주의 종교성 폭로, 헬라어/히브리어 원어 강해, 성도의 자기 부인을 심층 작성 중입니다. (이미지 없이 초고속 완료)`;
+                        stepDetail.innerText = `인본주의 종교성 폭로, 핵심 원어(1개) 해설, 성도의 자기 부인을 심층 작성 중입니다. (이미지 없이 초고속 완료)`;
                     }
                 } else {
                     if (secondsElapsed <= 6) {
@@ -779,7 +832,7 @@
                         stepDetail.innerText = `故 김성수 목사의 신학 체계(인간의 전적 파산, 자기 부인, 십자가 은혜)를 바탕으로 구조화하고 있습니다.`;
                     } else if (secondsElapsed <= 22) {
                         stepTitle.innerText = `[2/4 단계] 설정하신 분량(${parseInt(targetCharCount).toLocaleString()}자)으로 십자가 원고 작성 중...`;
-                        stepDetail.innerText = `인본주의 종교성 폭로, 헬라어/히브리어 원어 강해, 성도의 자기 부인을 심층 작성 중입니다.`;
+                        stepDetail.innerText = `인본주의 종교성 폭로, 핵심 원어(1개) 해설, 성도의 자기 부인을 심층 작성 중입니다.`;
                     } else if (secondsElapsed <= 38) {
                         stepTitle.innerText = `[3/4 단계] 대표 썸네일 카드 및 내용 이미지(${imageCount}장) 자동 생성 중...`;
                         stepDetail.innerText = `선택하신 이미지 화풍 스타일로 고해상도 썸네일과 본문 삽화 이미지를 생성하고 있습니다.`;
@@ -815,7 +868,11 @@
 
             if (!title) {
                 if (genre === '자유주제') {
-                    title = summary ? summary.substring(0, 40) : '십자가 은혜와 하나님의 주권';
+                    title = summary ? summary.substring(0, 40) : '부서짐 끝에 비로소 들리는 음성';
+                } else if (genre === '신학칼럼') {
+                    title = summary ? summary.substring(0, 40) : '열심이 복음을 가릴 때: 인본주의 신앙에 대한 비평';
+                } else if (genre === '신앙수필') {
+                    title = summary ? summary.substring(0, 40) : '빈 손으로 서는 오후: 일상 속에서 만나는 은혜';
                 } else {
                     title = `${category} ${num}강 | 하나님의 주권과 은혜`;
                 }
