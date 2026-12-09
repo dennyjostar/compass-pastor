@@ -269,7 +269,7 @@ def get_safe_font(size):
     _FONT_CACHE[size] = font_obj
     return font_obj
 
-def create_studio_image(title, category, style_name, index_num, total_count=3, num="104", summary=""):
+def create_studio_image(title, category, style_name, index_num, total_count=3, num="104", summary="", genre="성경강해"):
     """
     index_num == 1: [대표 썸네일 카드] 블로그 글 첫머리 대표 카드 이미지
     index_num >= 2: [내용 이미지] 지정 화풍 스타일(유화/수채화/실사/일러스트) 본문 삽화 이미지
@@ -284,7 +284,8 @@ def create_studio_image(title, category, style_name, index_num, total_count=3, n
 
         if index_num == 1:
             # ── 1. 대표 썸네일 카드 이미지 (원어/특수문자 100% 무결점 SVG 카드) ──
-            safe_title = title if title else f"{category} {num}강 강해 아카이브"
+            is_exegesis = ("강해" in genre)
+            safe_title = title if title else (f"{category} {num}강 강해 아카이브" if is_exegesis else f"{category} 아카이브")
             if len(safe_title) > 22:
                 title_line1 = safe_title[:22]
                 title_line2 = safe_title[22:44]
@@ -297,15 +298,21 @@ def create_studio_image(title, category, style_name, index_num, total_count=3, n
                 title_svg += f'\n<text x="75" y="265" font-family="\'Apple SD Gothic Neo\', \'Malgun Gothic\', sans-serif" font-size="44" font-weight="bold" fill="#ffffff">{title_line2}</text>'
 
             desc_y = 330 if title_line2 else 285
+            badge_text = f"{category} {num}강 · 故 김성수 목사 묵상집" if is_exegesis else f"{category} · 故 김성수 목사 신학 아카이브"
+            sub_line2 = (
+                f"AI가 {category} {num}강 본문을 깊이 있는 묵상 원고로 재구성한 아카이브입니다."
+                if is_exegesis
+                else f"AI가 '{genre}' 형식으로 깊이 있는 복음적 성찰을 담아 구성한 원고입니다."
+            )
 
             svg_card = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
                 <rect width="1200" height="675" fill="#0d1220"/>
                 <rect x="36" y="36" width="1128" height="603" rx="22" fill="#131b2e" stroke="#c9a84c" stroke-width="4"/>
                 <rect x="75" y="75" width="500" height="55" rx="14" fill="#2a2110" stroke="#c9a84c" stroke-width="2"/>
-                <text x="95" y="112" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="25" font-weight="bold" fill="#fce38a">{category} {num}강 · 故 김성수 목사 묵상집</text>
+                <text x="95" y="112" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="25" font-weight="bold" fill="#fce38a">{badge_text}</text>
                 {title_svg}
                 <text x="75" y="{desc_y}" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="24" fill="#e8ded0">故 김성수 목사님의 십자가 복음 신학 체계와 기존 설교 데이터베이스를 바탕으로</text>
-                <text x="75" y="{desc_y+45}" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="24" fill="#e8ded0">AI가 {category} {num}강 본문을 깊이 있는 묵상 원고로 재구성한 아카이브입니다.</text>
+                <text x="75" y="{desc_y+45}" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="24" fill="#e8ded0">{sub_line2}</text>
                 <text x="75" y="{desc_y+90}" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="24" fill="#e8ded0">인간의 전적 타락과 무능력을 폭로하고 오직 십자가 예수 그리스도의 은혜만을 의지하게 합니다.</text>
                 <line x1="75" y1="520" x2="1125" y2="520" stroke="#3a301d" stroke-width="2"/>
                 <text x="75" y="560" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="24" fill="#fce38a">📖 Compass AI Studio • 오직 십자가 은혜와 약속의 자녀</text>
@@ -547,7 +554,6 @@ def suggest_studio_topic():
             prompt = f"""故 김성수 목사님의 신학 체계(인간의 전적 무능력, 자기 부인, 십자가 은혜)를 바탕으로 기독교 매체나 신학 저널에 기고할 날카로운 '신학 칼럼'의 제목과 핵심 논지를 기획하라.
 - 장르: 신학 칼럼 (성경 강해나 설교 형식이 아닌, 시대와 교회의 신앙 현상을 비평하는 논설·기고문)
 - 분류: {category}
-- 편수: {num}편
 
 반드시 순수한 JSON 형식으로만 응답하라:
 {{
@@ -559,7 +565,6 @@ def suggest_studio_topic():
             prompt = f"""故 김성수 목사님의 신학 체계(자기 부인과 십자가 은혜)가 일상의 고백 속에 녹아든 서정적인 '신앙 수필'의 제목과 글감을 기획하라.
 - 장르: 신앙 수필집 (성경 강해나 교리 논문이 아닌, 일상의 장면과 내면의 고백을 담은 문학 에세이)
 - 수필집 분류: {category}
-- 편수: {num}편
 
 반드시 순수한 JSON 형식으로만 응답하라:
 {{
@@ -724,7 +729,7 @@ def bg_generate_devotional(task_id, data):
         if "칼럼" in genre:
             user_prompt = f"""다음 정보로 {genre} 원고를 공백 포함 {target_char_count:,}자 이상으로 완성하라.
 
-- 칼럼 분류: {category_header} ({num}편)
+- 칼럼 분류: {category_header}
 - 칼럼 제목 / 핵심 논제: {title}
 - 비평 쟁점 / 논설 방향: {summary}
 
@@ -738,7 +743,7 @@ def bg_generate_devotional(task_id, data):
         elif "수필" in genre:
             user_prompt = f"""다음 정보로 {genre} 원고를 공백 포함 {target_char_count:,}자 이상으로 완성하라.
 
-- 수필집 분류: {category_header} ({num}편)
+- 수필집 분류: {category_header}
 - 수필 제목 / 핵심 소재: {title}
 - 담고 싶은 일상의 장면 / 묵상 구상: {summary}
 
@@ -785,7 +790,7 @@ def bg_generate_devotional(task_id, data):
             STUDIO_TASKS[task_id]['step'] = f'대표 썸네일 카드 1장 + 본문 맞춤 AI 그림 {image_count}장 생성 중...'
             for i in range(1, total_count + 1):
                 try:
-                    img_url = create_studio_image(title=title, category=category, style_name=image_style, index_num=i, total_count=total_count, num=num, summary=summary)
+                    img_url = create_studio_image(title=title, category=category, style_name=image_style, index_num=i, total_count=total_count, num=num, summary=summary, genre=genre)
                     generated_images.append(img_url)
                 except Exception as img_e:
                     print(f"[IMAGE LOOP ERROR] {img_e}")
@@ -836,9 +841,11 @@ def get_studio_task_status(task_id):
 def bg_regenerate_images(task_id, data):
     try:
         data = data or {}
+        genre = data.get('genre') or '성경강해'
         category = data.get('category') or '로마서'
         num = data.get('num') or '104'
-        title = data.get('title') or f"{category} {num}강 | 하나님의 주권과 은혜"
+        default_title = f"{category} {num}강 | 하나님의 주권과 은혜" if "강해" in genre else f"{category} | 하나님의 주권과 은혜"
+        title = data.get('title') or default_title
         summary = data.get('summary') or ''
         image_count = int(data.get('imageCount') or 3)
         image_style = data.get('imageStyle') or '고전유화'
@@ -849,7 +856,7 @@ def bg_regenerate_images(task_id, data):
         generated_images = []
         for i in range(1, total_count + 1):
             try:
-                img_url = create_studio_image(title=title, category=category, style_name=image_style, index_num=i, total_count=total_count, num=num, summary=summary)
+                img_url = create_studio_image(title=title, category=category, style_name=image_style, index_num=i, total_count=total_count, num=num, summary=summary, genre=genre)
                 generated_images.append(img_url)
             except Exception as img_e:
                 print(f"[REGEN IMAGE LOOP ERROR] {img_e}")

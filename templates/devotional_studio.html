@@ -422,17 +422,17 @@
                     </select>
                 </div>
 
-                <!-- 3. 회차 / 제목 -->
+                <!-- 3. 회차 (성경강해 전용) / 제목 -->
                 <div class="form-group" id="lectureNumGroup">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                        <label class="form-label" id="labelNum" for="lectureNum" style="margin-bottom:0;">강해 회차 / 편수</label>
-                        <button type="button" class="tool-btn tool-btn-gold" id="suggestTopicBtn" onclick="suggestTopic()" style="padding: 4px 10px; font-size: 12px;">🎲 AI 주제 자동 추천</button>
-                    </div>
+                    <label class="form-label" id="labelNum" for="lectureNum">강해 회차 / 편수</label>
                     <input type="number" id="lectureNum" class="form-control" value="104" placeholder="예: 104">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" id="labelTitle" for="titleInput">제목 / 구절 <span style="font-size: 11px; color: var(--gold-light); font-weight: normal;">(원하시는 주제나 성경 구절 직접 입력)</span></label>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">
+                        <label class="form-label" id="labelTitle" for="titleInput" style="margin-bottom:0;">제목 / 구절 <span style="font-size: 11px; color: var(--gold-light); font-weight: normal;">(직접 입력 가능)</span></label>
+                        <button type="button" class="tool-btn tool-btn-gold" id="suggestTopicBtn" onclick="suggestTopic()" style="padding: 4px 10px; font-size: 12px; white-space: nowrap;">🎲 AI 주제 자동 추천</button>
+                    </div>
                     <input type="text" id="titleInput" class="form-control" placeholder="예: 십자가와 자기 부인, 창세기 22:1-19, 하나님의 은혜 등">
                 </div>
 
@@ -596,11 +596,13 @@
             const labelNum = document.getElementById('labelNum');
             const labelCategory = document.getElementById('labelCategory');
             const romansGroup = document.getElementById('romansCurriculumGroup');
+            const lectureNumGroup = document.getElementById('lectureNumGroup');
             const titleInput = document.getElementById('titleInput');
             const summaryInput = document.getElementById('summaryInput');
             
             if (genre === '성경강해') {
                 if (romansGroup) romansGroup.style.display = 'block';
+                if (lectureNumGroup) lectureNumGroup.style.display = 'block';
                 if (labelCategory) labelCategory.innerText = '성경책 / 분류 이름';
                 bookInput.value = '로마서';
                 if (labelNum) labelNum.innerText = '강해 회차 / 편수';
@@ -613,9 +615,9 @@
                 fetchNextNum();
             } else if (genre === '신앙수필') {
                 if (romansGroup) romansGroup.style.display = 'none';
+                if (lectureNumGroup) lectureNumGroup.style.display = 'none';
                 if (labelCategory) labelCategory.innerText = '수필집 분류 이름';
                 bookInput.value = '신앙 수필집';
-                if (labelNum) labelNum.innerText = '수필 회차 / 편수';
                 if (titleInput) {
                     if (titleInput.value.includes('강 |') || titleInput.value.includes('로마서')) {
                         titleInput.value = '';
@@ -628,12 +630,11 @@
                     }
                     summaryInput.placeholder = '일상의 어떤 장면이나 내면의 고백을 에세이로 풀고 싶은지 적으세요. (비워두셔도 AI가 서정적으로 작성합니다)';
                 }
-                fetchNextNum();
             } else if (genre === '신학칼럼') {
                 if (romansGroup) romansGroup.style.display = 'none';
+                if (lectureNumGroup) lectureNumGroup.style.display = 'none';
                 if (labelCategory) labelCategory.innerText = '칼럼 분류 이름';
                 bookInput.value = '신학 칼럼';
-                if (labelNum) labelNum.innerText = '칼럼 회차 / 편수';
                 if (titleInput) {
                     if (titleInput.value.includes('강 |') || titleInput.value.includes('로마서')) {
                         titleInput.value = '';
@@ -646,12 +647,11 @@
                     }
                     summaryInput.placeholder = '칼럼에서 비평할 신학적 쟁점이나 핵심 논지를 적으세요. (비워두셔도 AI가 비평 칼럼으로 작성합니다)';
                 }
-                fetchNextNum();
             } else { // 자유주제
                 if (romansGroup) romansGroup.style.display = 'none';
+                if (lectureNumGroup) lectureNumGroup.style.display = 'none';
                 if (labelCategory) labelCategory.innerText = '분류 / 카테고리 (선택)';
                 bookInput.value = '자유주제';
-                if (labelNum) labelNum.innerText = '번호 / 편수 (선택)';
                 const lectureNumEl = document.getElementById('lectureNum');
                 if (lectureNumEl) lectureNumEl.value = '1';
                 
@@ -1025,11 +1025,12 @@
                 }
             }
 
+            const genre = document.getElementById('genreSelect')?.value || "성경강해";
             const category = document.getElementById('bookOrCategory')?.value || "로마서";
             const num = document.getElementById('lectureNum')?.value || "104";
             let title = document.getElementById('titleInput')?.value?.trim() || "";
             if (!title) {
-                title = `${category} ${num}강 | 하나님의 주권과 은혜`;
+                title = (genre === '성경강해') ? `${category} ${num}강 | 하나님의 주권과 은혜` : `${category} | 하나님의 주권과 은혜`;
             }
             const summary = document.getElementById('summaryInput')?.value?.trim() || "";
             const imageCount = document.getElementById('imageCountSelect')?.value || "3";
@@ -1051,7 +1052,7 @@
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
-                        category, num, title, summary,
+                        genre, category, num, title, summary,
                         imageCount: parseInt(imageCount),
                         imageStyle
                     })
@@ -1158,9 +1159,16 @@
                 return;
             }
 
+            const genre = document.getElementById('genreSelect').value || "성경강해";
+            const isExegesis = (genre === '성경강해');
             const title = document.getElementById('titleInput').value || "故 김성수 목사 묵상";
             const category = document.getElementById('bookOrCategory').value || "로마서";
             const num = document.getElementById('lectureNum').value || "1";
+            const badgeLabel = isExegesis ? `${category} ${num}강 · 故 김성수 목사 묵상집` : `${category} · 故 김성수 목사 신학 아카이브`;
+            const captionPrefix = isExegesis ? `${category} ${num}강` : title;
+            const cardIntro = isExegesis
+                ? '본 원고는 故 김성수 목사님의 십자가 복음 신학 체계를 바탕으로 작성된 심층 강해 묵상집입니다.'
+                : `본 원고는 故 김성수 목사님의 십자가 복음 신학 체계를 바탕으로 작성된 ${genre} 원고입니다.`;
 
             const paragraphs = currentGeneratedContent.split('\n\n').filter(p => p.trim());
             const totalParagraphs = paragraphs.length;
@@ -1184,8 +1192,12 @@
             paragraphs.forEach((p, idx) => {
                 const trimmed = p.trim();
 
+                // 구분선 (* * * 또는 ---)
+                if (trimmed === '* * *' || trimmed === '***' || trimmed === '---') {
+                    formattedParagraphs += `<div style="text-align: center; color: #c9a84c; letter-spacing: 12px; margin: 32px 0; font-size: 16px;">* * *</div>`;
+                }
                 // 소제목 (예: 1. [서론], [본문 분석], 숫자. 등)
-                if (trimmed.startsWith('[') || /^\d+\./.test(trimmed) || trimmed.startsWith('■') || trimmed.startsWith('◆')) {
+                else if (trimmed.startsWith('[') || /^\d+\./.test(trimmed) || trimmed.startsWith('■') || trimmed.startsWith('◆')) {
                     formattedParagraphs += `<h3 style="font-size: 20px; font-weight: 800; color: #1e293b; margin: 36px 0 16px 0; padding-left: 12px; border-left: 4px solid #c9a84c; line-height: 1.5; word-break: keep-all;">${trimmed}</h3>`;
                 }
                 // 기도문 세션
@@ -1204,7 +1216,7 @@
                     formattedParagraphs += `
 <div style="text-align: center; margin: 32px 0;">
     <img src="${imageIndices[idx]}" alt="본문 묵상 AI 삽화" style="max-width: 100%; height: auto; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 6px 18px rgba(0,0,0,0.12);">
-    <div style="font-size: 13px; color: #64748b; margin-top: 8px; font-style: italic;">🎨 ${category} ${num}강 묵상 본문 삽화</div>
+    <div style="font-size: 13px; color: #64748b; margin-top: 8px; font-style: italic;">🎨 ${captionPrefix} 묵상 본문 삽화</div>
 </div>`;
                 }
             });
@@ -1219,13 +1231,13 @@
 <!-- 모바일 최적화 헤더 카드 -->
 <div style="background: linear-gradient(135deg, #121929 0%, #1a2438 100%); border: 2px solid #c9a84c; border-radius: 16px; padding: 24px 20px; margin-bottom: 28px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); width: 100%; box-sizing: border-box;">
     <div style="display: inline-block; background: #2a200f; color: #ffe082; font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 10px; border: 1px solid #c9a84c; margin-bottom: 12px;">
-        ${category} ${num}강 · 故 김성수 목사 묵상집
+        ${badgeLabel}
     </div>
     <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 14px 0; line-height: 1.4; word-break: keep-all;">
         ${title}
     </h2>
     <p style="font-size: 15px; color: #f0ede6; line-height: 1.7; margin: 0 0 16px 0; word-break: keep-all; font-weight: 400;">
-        본 원고는 故 김성수 목사님의 십자가 복음 신학 체계를 바탕으로 작성된 심층 강해 묵상집입니다.
+        ${cardIntro}
     </p>
     <div style="border-top: 1px dashed rgba(201, 168, 76, 0.4); margin-bottom: 14px;"></div>
     <div style="font-size: 14px; color: #ffe082; font-weight: 700; line-height: 1.5; word-break: keep-all;">
